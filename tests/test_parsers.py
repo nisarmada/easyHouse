@@ -3,7 +3,8 @@ from __future__ import annotations
 from scrapers.funda import parse_listings as parse_funda
 from scrapers.huurwoningen import has_next_page as huurwoningen_has_next
 from scrapers.kamernet import has_next_page as kamernet_has_next
-from scrapers.pararius import has_next_page as pararius_has_next, parse_listings as parse_pararius
+from scrapers.pararius import has_next_page as pararius_has_next
+from scrapers.pararius import parse_listings as parse_pararius
 
 PARARIUS_HTML = """
 <html><head><link rel="next" href="/apartments/amsterdam/page-2"></head>

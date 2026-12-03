@@ -2,10 +2,11 @@ from __future__ import annotations
 
 import sqlite3
 
-from config.search import SearchConfig, load_search, save_search
 from db.db import get_connection, init_db
 from geo.distance import haversine_km
 from geo.geocode import geocode_search_area
+
+from config.search import SearchConfig, load_search, save_search
 
 
 def get_active_search(conn: sqlite3.Connection | None = None) -> SearchConfig:
@@ -18,6 +19,7 @@ def get_active_search(conn: sqlite3.Connection | None = None) -> SearchConfig:
         conn = get_connection()
         init_db(conn)
 
+    assert conn is not None
     coords = geocode_search_area(conn, search.city, neighborhood=search.neighborhood)
     if coords is None:
         return search

@@ -68,7 +68,7 @@ def main() -> None:
         new_listings = upsert_listings(conn, listings)
         print(f"Parsed {len(listings)} listings")
         print(f"New: {len(new_listings)}")
-        print(f"Removed: 0\n")
+        print("Removed: 0\n")
         _print_new_listings(new_listings)
         notify_new_listings(filter_listings_by_radius(conn, new_listings))
         return

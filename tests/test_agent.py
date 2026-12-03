@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 import pytest
-
 from services.agent import AgentConfig
 from services.watcher import WatcherConfig, validate_watcher_config
 

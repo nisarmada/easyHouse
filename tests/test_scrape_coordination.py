@@ -5,12 +5,13 @@ import threading
 import time
 from unittest.mock import patch
 
-from config import paths
 from config.load import load_sources
 from config.search import save_search
 from services.scrape_coordination import cancel_current_scrape, is_cancelled
-from services.scrape_runner import ScrapeResult, run_scrape
+from services.scrape_runner import ScrapeResult
 from web.jobs import JobManager
+
+from config import paths
 
 
 def _write_configs(city: str = "Amsterdam") -> None:

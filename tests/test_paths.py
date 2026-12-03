@@ -3,9 +3,10 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from config import paths
 from config.load import load_sources
 from config.search import load_search
+
+from config import paths
 
 
 def test_user_data_dir_seeds_config_files() -> None:

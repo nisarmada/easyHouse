@@ -1,9 +1,8 @@
 from __future__ import annotations
 
-import json
-
 from scrapers.funda import parse_listings as parse_funda
-from scrapers.housinganywhere import _price_eur_from_item, parse_listings as parse_housinganywhere
+from scrapers.housinganywhere import _price_eur_from_item
+from scrapers.housinganywhere import parse_listings as parse_housinganywhere
 from scrapers.js_string import decode_js_string_literal, extract_json_parse_payload
 from scrapers.json_ld import iter_json_ld_scripts, loads_json_ld
 

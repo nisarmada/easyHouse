@@ -1,0 +1,31 @@
+[tool.ruff]
+target-version = "py311"
+line-length = 100
+src = ["ai", "config", "db", "geo", "notify", "scrapers", "services", "web", "scripts", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I"]
+ignore = ["E501"]
+per-file-ignores = { "scripts/**" = ["E402"], "tests/**" = ["E402"], "notify/email.py" = ["E402"] }
+
+[tool.mypy]
+python_version = "3.11"
+warn_return_any = false
+warn_unused_ignores = false
+ignore_missing_imports = true
+follow_imports = "skip"
+explicit_package_bases = true
+mypy_path = "."
+
+[[tool.mypy.overrides]]
+module = [
+    "ai.*",
+    "config.*",
+    "db.*",
+    "geo.*",
+    "notify.*",
+    "scrapers.*",
+    "services.*",
+    "web.*",
+]
+ignore_missing_imports = true

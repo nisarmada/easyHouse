@@ -2,9 +2,10 @@ from __future__ import annotations
 
 import json
 
-from config import paths
 from config.load import load_sources
 from config.search import build_platform_url, city_slug, load_search, save_search
+
+from config import paths
 
 
 def test_city_slug() -> None:

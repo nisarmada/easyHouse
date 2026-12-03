@@ -6,6 +6,8 @@ from pathlib import Path
 
 def load_dotenv(path: Path | None = None) -> None:
     """Load KEY=VALUE pairs from a .env file without overriding existing env vars."""
+    if os.environ.get("EASYHOUSE_TESTING"):
+        return
     if path is None:
         path = Path(__file__).resolve().parents[1] / ".env"
     if not path.exists():

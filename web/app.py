@@ -5,11 +5,6 @@ from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Any, Optional
 
-from fastapi import Depends, FastAPI, Header, HTTPException
-from fastapi.responses import FileResponse
-from fastapi.staticfiles import StaticFiles
-from pydantic import BaseModel, Field
-
 from auth.service import (
     auth_status,
     get_current_account,
@@ -22,11 +17,20 @@ from auth.service import (
 )
 from config.load import ensure_sources_config, get_sources_path, load_sources, save_platforms
 from config.neighborhoods import SUPPORTED_CITIES, neighborhoods_for_city
-from config.paths import ensure_user_data, get_auth_url, get_db_path, remote_auth_enabled, user_data_dir
+from config.paths import (
+    ensure_user_data,
+    get_auth_url,
+    get_db_path,
+    remote_auth_enabled,
+    user_data_dir,
+)
 from config.search import load_search, save_search
 from config.search_service import get_active_search, search_city_changed
 from db.db import get_connection, init_db
 from db.queries import get_dashboard_stats, get_listing, list_listings
+from fastapi import Depends, FastAPI, Header, HTTPException
+from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
 from geo.geocode import geocode_search_area
 from notify.email import send_service_email
 from notify.smtp_config import (
@@ -35,7 +39,9 @@ from notify.smtp_config import (
     parse_from_address,
     save_service_smtp,
 )
+from pydantic import BaseModel, Field
 from services.autostart import autostart_status, install_autostart, uninstall_autostart
+
 from web.jobs import JobManager
 
 STATIC_DIR = Path(__file__).resolve().parent / "static"
@@ -205,7 +211,7 @@ def api_update_search(payload: SearchUpdatePayload) -> dict[str, Any]:
         center_lon=center_lon,
         neighborhood=neighborhood,
     )
-    response = updated.to_dict()
+    response: dict[str, Any] = dict(updated.to_dict())
     if search_city_changed(previous, updated):
         job = job_manager.start_scrape(max_pages=None, full_sync=True)
         response["scrape_job"] = _job_to_dict(job)

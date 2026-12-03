@@ -10,6 +10,7 @@ from db.db import get_connection, init_db, sync_listings, upsert_listings
 from notify import notify_new_listings
 from scrapers.listing import Listing
 from scrapers.registry import scrape_source_outcome
+
 from services.scrape_coordination import begin_scrape, end_scrape, is_cancelled
 
 
@@ -45,7 +46,7 @@ def scrape_and_store(
         new_listings = upsert_listings(conn, listings)
         removed = []
 
-    notify_new_listings(filter_listings_by_radius(conn, new_listings))
+    notify_new_listings(filter_listings_by_radius(conn, new_listings), conn=conn)
     return ScrapeResult(
         source_name=source.name,
         parsed=len(listings),

@@ -4,7 +4,6 @@ import json
 from pathlib import Path
 
 import pytest
-
 from config.load import enabled_sources, get_source, load_sources
 
 

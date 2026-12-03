@@ -17,12 +17,15 @@ Supported platforms:
 - **Cross-site dedup** — the same flat on Pararius and Funda is stored once, with one alert
 - **Web control panel** — set search area, browse listings, trigger scrapes, manage platforms
 - **Notifications** — optional email alerts (respecting the radius filter)
+- **AI extraction (optional)** — Anthropic-powered listing details, natural-language search criteria, “why this matches”, and red flags in alerts ([below](#ai-listing-extraction-optional))
 - **Fast watcher** — bootstrap full scrape, then randomized page-1 polls with periodic full sync
 
 ## Project layout
 
 ```
+ai/              optional LLM extraction, criteria parsing, matching
 config/          search.json (city + radius), sources.json (enabled platforms)
+evals/           synthetic labeled set for extraction accuracy (see evals/README.md)
 geo/             geocoding (Nominatim) and haversine distance
 scrapers/        per-platform parsers
 db/              SQLite schema, upsert/dedup, query helpers
@@ -198,6 +201,65 @@ If no account is signed in or email is not verified, new listings are logged to 
 3. **Dedup** — canonical listings match on postcode + house number when available, otherwise street + city + price
 4. **Filter** — new listings outside the radius are stored but not shown or notified
 5. **Sync** — full scrapes remove source rows no longer on the site; fast polls only upsert page 1
+
+## AI listing extraction (optional)
+
+When `EASYHOUSE_ANTHROPIC_API_KEY` is set (see `.env.example`), easyHouse can:
+
+1. **Extract** structured fields from listing pages (rent, deposit, bedrooms, m², furnished, pets, available date, minimum income, address/neighbourhood, red flags). Unknown fields stay `null` — nothing is guessed.
+2. **Parse criteria** from natural language in `search.json` (`nl_criteria`), e.g. `2 bedrooms, under 1800, near a metro, pets OK`.
+3. **Filter and annotate** alerts with a one-line *why this matches* plus categorized red flags (`income_requirement`, `temporary_lease`, etc., optional short note). If extraction fails while `nl_criteria` is set, the listing is still sent as a plain alert tagged *Could not verify against your criteria* (never dropped).
+
+Without an API key, behavior is unchanged (radius filter + plain alerts).
+
+| Variable | Purpose |
+|----------|---------|
+| `EASYHOUSE_ANTHROPIC_API_KEY` | Anthropic API key (or `ANTHROPIC_API_KEY`) |
+| `EASYHOUSE_LLM_MODEL` | Model id (default: `claude-haiku-4-5-20251001`) |
+| `EASYHOUSE_LLM_TIMEOUT_SEC` | HTTP timeout (default: `30`) |
+| `EASYHOUSE_LLM_MAX_OUTPUT_TOKENS` | Cap on model output tokens |
+| `EASYHOUSE_AI_FETCH_DETAILS` | Fetch listing URL for text (default: `true`) |
+
+**Detail fetch trade-off:** With `EASYHOUSE_AI_FETCH_DETAILS=true`, each new listing fetches the detail page text before the LLM call (full description vs search-card title/price). Measured on one Pararius fixture listing (`scripts/benchmark_ai_enrich.py`, live Haiku, cache cleared): **~1.3 s** with `false` vs **~2.7 s** with `true` (fixture HTML, no extra network). On a real URL, add site latency and scraper backoff (often **1–10+ s** more). With `false`, enrichment is faster but more fields stay unknown and criteria checks may show *could not verify …*. SQLite cache avoids repeat LLM work when text is unchanged.
+
+**Architecture:** scrapers stay unchanged; `ai/notify_pipeline.py` runs on new in-radius listings before email. Results are cached in SQLite (`ai_extraction_cache`).
+
+**Criteria:** add to `~/.easyhouse/config/search.json`:
+
+```json
+{
+  "city": "Amsterdam",
+  "radius_km": 10,
+  "nl_criteria": "2 bedrooms, under 1800, pets OK"
+}
+```
+
+On the next alert cycle the criteria are parsed once and stored as `ai_filters`.
+
+**Eval (synthetic labels):** see `evals/README.md`. Run:
+
+```bash
+.venv/bin/python scripts/run_ai_eval.py
+```
+
+### Eval results (synthetic set)
+
+| Date | Overall field accuracy | Invalid output rate | Avg latency | Est. cost | Notes |
+|------|------------------------|---------------------|-------------|-----------|--------|
+| 2025-12-04 | *blocked* — Anthropic **Messages** API returned `credit balance too low` (Models GET ok); invalid 100% on 26 synthetic cases | 100% | ~0 ms | $0 | Re-run after billing top-up; labels are **synthetic** |
+
+See `docs/AI_FEATURE.md` for design detail and prompt iteration notes.
+
+### Known limitations (AI)
+
+- **Eval data** — all samples in `evals/listings.json` are **synthetic**; scores do not reflect live Pararius/Funda accuracy.
+- **Detail pages** — extraction uses scraped page text; Funda and other JS-heavy sites may yield thin content unless you save HTML offline.
+- **Criteria matching** — `near_metro` and neighbourhood checks use keyword heuristics on extracted text, not map data.
+- **Filter strictness** — when extraction succeeds, listings that fail structured filters are not emailed (logged to stdout).
+- **Extraction failure** — with `nl_criteria` set, failed or timed-out extraction still sends an alert but without field verification.
+- **Cost & latency** — each new listing may trigger one or two API calls (criteria parse is cached by criteria text hash; extraction is cached per listing content hash).
+- **Remote notify** — the Cloudflare worker email path receives optional `why_match` / `extracted` JSON; formatting depends on worker templates.
+- **Billing** — a valid API key can pass the Models API while the Messages API returns “credit balance too low”; extraction and evals need billing credits.
 
 ## Notes
 

@@ -140,13 +140,16 @@ def _resolve_coordinates(
     conn: sqlite3.Connection,
     listing: Listing,
 ) -> tuple[float | None, float | None]:
-    return geocode_listing(
+    coords = geocode_listing(
         conn,
         street=listing.street,
         house_number=listing.house_number,
         postcode=listing.postcode,
         city=listing.city,
     )
+    if coords is None:
+        return None, None
+    return coords[0], coords[1]
 
 
 def _find_canonical_id(
@@ -262,6 +265,7 @@ def _upsert_one(conn: sqlite3.Connection, listing: Listing) -> bool:
     if is_new_canonical:
         canonical_id = _create_canonical(conn, listing, strong_key, weak_key)
     else:
+        assert canonical_id is not None
         _upgrade_canonical(conn, canonical_id, listing, strong_key, weak_key)
 
     source_exists = conn.execute(

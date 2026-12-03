@@ -1,8 +1,8 @@
 from __future__ import annotations
 
+import asyncore
 import re
 import smtpd
-import asyncore
 import threading
 import time
 from email import message_from_bytes

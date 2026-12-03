@@ -1,10 +1,15 @@
 .env
 .venv
+.venv312/
 __pycache__/
 *.pyc
 
 pararius.html
 easyhouse.db
+*.db
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
 build/
 dist/
 *.spec.bak

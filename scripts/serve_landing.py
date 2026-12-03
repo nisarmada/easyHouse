@@ -3,8 +3,6 @@
 
 from __future__ import annotations
 
-import sys
-
 
 def main() -> None:
     print("The landing page is now served by the agent at http://127.0.0.1:8080/")

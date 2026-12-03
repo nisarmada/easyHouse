@@ -14,7 +14,7 @@ _override_root: Path | None = None
 
 def project_root() -> Path:
     if getattr(sys, "frozen", False):
-        return Path(sys._MEIPASS)
+        return Path(sys._MEIPASS)  # type: ignore[attr-defined]
     return PROJECT_ROOT
 
 

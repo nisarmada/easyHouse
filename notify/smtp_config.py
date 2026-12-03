@@ -87,7 +87,7 @@ def load_service_smtp_public() -> dict[str, Any]:
     return {
         "configured": config is not None,
         "host": file_data.get("host") or os.environ.get("EASYHOUSE_SMTP_HOST", ""),
-        "port": int(file_data.get("port") or os.environ.get("EASYHOUSE_SMTP_PORT", 587)),
+        "port": int(str(file_data.get("port") or os.environ.get("EASYHOUSE_SMTP_PORT", 587))),
         "from_address": file_data.get("from_address") or os.environ.get("EASYHOUSE_SMTP_FROM", ""),
         "username": file_data.get("username") or os.environ.get("EASYHOUSE_SMTP_USER", ""),
         "use_tls": file_data.get("use_tls", True),

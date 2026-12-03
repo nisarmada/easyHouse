@@ -4,12 +4,12 @@ import json
 from pathlib import Path
 from unittest.mock import patch
 
-import pytest
-
 import db.db as dbmod
-from config import paths
+import pytest
 from fastapi.testclient import TestClient
 from web.app import app
+
+from config import paths
 
 
 def _write_test_configs() -> None:

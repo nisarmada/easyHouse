@@ -1,12 +1,13 @@
 from __future__ import annotations
 
 import json
+from threading import Event
 from unittest.mock import patch
 
-from config import paths
 from config.search import save_search
 from services.watcher import WatcherConfig, run_watcher
-from threading import Event
+
+from config import paths
 
 
 def _write_configs(city: str = "Amsterdam") -> None:

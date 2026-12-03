@@ -4,7 +4,7 @@ from unittest.mock import patch
 
 import db.db as dbmod
 import pytest
-from auth.service import auth_status, login, logout, signup, verify_email
+from auth.service import auth_status, signup
 from config.paths import get_auth_config_path, get_notification_path, get_session_path
 from db.db import get_connection, init_db
 

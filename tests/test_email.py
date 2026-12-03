@@ -27,7 +27,15 @@ def test_load_service_smtp_config_from_env(smtp_env: None) -> None:
 
 def test_save_service_smtp_to_file(tmp_path, monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setenv("EASYHOUSE_HOME", str(tmp_path / "home"))
-    monkeypatch.delenv("EASYHOUSE_SMTP_HOST", raising=False)
+    for key in (
+        "EASYHOUSE_SMTP_HOST",
+        "EASYHOUSE_SMTP_PORT",
+        "EASYHOUSE_SMTP_FROM",
+        "EASYHOUSE_SMTP_USER",
+        "EASYHOUSE_SMTP_PASSWORD",
+        "EASYHOUSE_SMTP_USE_TLS",
+    ):
+        monkeypatch.delenv(key, raising=False)
     save_service_smtp(
         host="smtp.example.com",
         port=587,

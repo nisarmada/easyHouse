@@ -3,8 +3,7 @@ from __future__ import annotations
 from unittest.mock import MagicMock, patch
 
 import pytest
-
-from scrapers.fetch_errors import FetchNotFound, FetchRateLimited
+from scrapers.fetch_errors import FetchNotFound
 from scrapers.http import fetch_html, is_cloudflare_challenge
 
 

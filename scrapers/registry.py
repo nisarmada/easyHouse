@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from config.load import SourceConfig
 from config.search import load_search
+
 from scrapers.funda import scrape_search as scrape_funda
 from scrapers.housinganywhere import scrape_search as scrape_housinganywhere
 from scrapers.huurwoningen import scrape_search as scrape_huurwoningen

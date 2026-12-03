@@ -8,11 +8,11 @@ from dataclasses import dataclass
 from threading import Event
 
 import uvicorn
-
 from config.paths import ensure_user_data
+from web.app import app
+
 from services.autostart import autostart_status
 from services.watcher import WatcherConfig, run_watcher
-from web.app import app
 
 
 @dataclass
